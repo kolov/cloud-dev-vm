@@ -1,0 +1,13 @@
+# Local overrides (never commit machine-specific config)
+*.local
+.env.local
+config.local.env
+
+# Anything credential-shaped — defensive, none of these belong in the repo
+.aws/
+*.pem
+*.key
+*-key.json
+*credentials*
+*secret*
+.env

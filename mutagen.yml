@@ -1,0 +1,40 @@
+# Mutagen sync config for the FALLBACK workflow: local IntelliJ + files mirrored
+# to the VM. Use this only if JetBrains Gateway's thin client feels too laggy.
+# With Gateway you don't need any of this — there's a single copy on the VM.
+#
+# Prereqs:
+#   brew install mutagen-io/mutagen/mutagen
+#   ./tunnel.sh                      # in another terminal (gives localhost:2222)
+#
+# Edit the two paths below, then:
+#   mutagen project start            # begin syncing (reads this file)
+#   mutagen project list             # watch status / conflicts
+#   mutagen project terminate        # stop
+#
+# Why the ignores matter: target/ (Rust build output) and .git are huge and
+# churn constantly — syncing them murders performance and causes conflicts.
+# The VM builds into its own target/; your laptop indexes its own copy. Keep
+# build artifacts OUT of the sync.
+
+sync:
+  defaults:
+    # Two-way: edits on either side propagate; conflicts surface in `list`.
+    mode: "two-way-resolved"
+    ignore:
+      vcs: true            # skip .git
+      paths:
+        - "/target"        # Rust build output (per-crate; adjust if nested)
+        - "/node_modules"
+        - "/.idea"         # local IDE state stays local
+        - "/dist"
+        - "/build"
+        - "*.swp"
+        - ".DS_Store"
+    permissions:
+      defaultFileMode: 0644
+      defaultDirectoryMode: 0755
+
+  code:
+    # CHANGE ME: local project root <-> VM project root.
+    alpha: "/path/to/local/project"
+    beta: "ssh://localhost:2222/home/YOUR_OSLOGIN_USER/project"
